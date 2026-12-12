@@ -1,5 +1,5 @@
 (async function () {
-    const CDN = "https://cdn.jsdelivr.net/gh/GitGamerlol/telatro-host@main/";
+    const CDN = "https://cdn.jsdelivr.net/gh/GitGamerlol/telatro-host@f49be6751b3d2e018d86a77c0fd079c7ce95ae25/";
     const RAW = "https://raw.githubusercontent.com/GitGamerlol/telatro-host/main/";
 
     const CHUNKS = [
