@@ -1,5 +1,5 @@
 (async function () {
-    const BASE = "https://cdn.jsdelivr.net/gh/USERNAME/REPO@main/";
+    const BASE = "https://cdn.jsdelivr.net/gh/GitGamerlol/telatro-host@main/";
 
     const CHUNKS = [
         "data_chunks/part-00.bin",
