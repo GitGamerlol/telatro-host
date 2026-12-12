@@ -1,5 +1,6 @@
 (async function () {
-    const BASE = "https://cdn.jsdelivr.net/gh/GitGamerlol/telatro-host@main/";
+    const CDN = "https://cdn.jsdelivr.net/gh/GitGamerlol/telatro-host@main/";
+    const RAW = "https://raw.githubusercontent.com/GitGamerlol/telatro-host/main/";
 
     const CHUNKS = [
         "data_chunks/part-00.bin",
@@ -38,12 +39,12 @@
 
         if (button) button.disabled = true;
 
-        // 1. Download WebAssembly and all game data chunks.
+        // 1. Download WASM and game data from GitHub Raw.
         status("Downloading game files...");
 
         const [wasmResponse, ...chunkResponses] = await Promise.all([
-            fetch(BASE + "game.wasm"),
-            ...CHUNKS.map(file => fetch(BASE + file))
+            fetch(RAW + "game.wasm"),
+            ...CHUNKS.map(file => fetch(RAW + file))
         ]);
 
         if (!wasmResponse.ok) {
@@ -56,7 +57,7 @@
             }
         }
 
-        // 2. Read the downloaded files.
+        // 2. Read downloaded files.
         status("Preparing game data...");
 
         const wasmBuffer = await wasmResponse.arrayBuffer();
@@ -65,7 +66,7 @@
             chunkResponses.map(response => response.arrayBuffer())
         );
 
-        // 3. Combine all five chunks into one ArrayBuffer.
+        // 3. Combine all five chunks.
         const totalSize = chunks.reduce(
             (sum, chunk) => sum + chunk.byteLength, 0
         );
@@ -81,7 +82,7 @@
 
         const gameDataBuffer = combined.buffer;
 
-        // 4. Give Emscripten its preloaded files.
+        // 4. Configure Emscripten.
         Module.wasmBinary = new Uint8Array(wasmBuffer);
 
         Module.getPreloadedPackage = function () {
@@ -89,17 +90,17 @@
             return gameDataBuffer;
         };
 
-        // 5. Load the package loader ONLY after the preload hook exists.
+        // 5. Load game-loader.js through jsDelivr.
         status("Loading game engine...");
 
-        await loadScript(BASE + "game-loader.js");
+        await loadScript(CDN + "game-loader.js");
 
-        // 6. Load the LÖVE runtime.
+        // 6. Load LÖVE runtime through jsDelivr.
         status("Starting game engine...");
 
-        await loadScript(BASE + "love.js", "data");
+        await loadScript(CDN + "love.js", "data");
 
-        // 7. Everything is ready. Wait for the user's click.
+        // 7. Ready!
         status("Game ready! Click to start.");
 
         if (button) button.disabled = false;
